@@ -1,0 +1,407 @@
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2026, U+2212;
+}
+@font-face {
+  font-family: 'Anek Bangla';
+  src: url('/fonts/anek-bangla.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0964, U+0980-09FF, U+200C-200D;
+}
+/* The same file for words that are set to the width of the screen or of their board. No other typeface fits there, so they wait for it. */
+@font-face {
+  font-family: 'Anek Fitted';
+  src: url('/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 75% 125%;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2026, U+2212;
+}
+/* Same line box and nearly the same width as Anek, so that nothing moves when the font arrives. */
+@font-face {
+  font-family: 'Anek Stand-in';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 94%;
+  ascent-override: 95.7%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font: 'Anek Latin', 'Anek Bangla', 'Anek Stand-in', system-ui, sans-serif;
+  --header: 56px;
+  --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  /* On a screen of 1440 px the text still begins right under the logo. */
+  --page: 1384px;
+  /* The margin beside the content. Children of a full-width box use it, so textures can run from edge to edge. */
+  --gutter: max(var(--side), (100% - var(--page)) / 2);
+  /* Leg rings: the colours of the shop's departments. */
+  --ring-yellow: #e2b02d;
+  --ring-blue: #2c67b4;
+  --ring-green: #22825a;
+  --ring-neck: #4f6f86;
+  --ring-coral: #cb4433;
+  --ring-violet: #7a55ab;
+  --ring-silver: #b4bcc1;
+}
+[data-mode='night'] {
+  color-scheme: dark;
+  --sky: #0d121a;
+  --bg: #0f161f;
+  --raised: #18242e;
+  --line: #2f414c;
+  --text: #ece7da;
+  --soft: #a9b5b9;
+  --act: #f26d5b;
+  --act-over: #ff8573;
+  --on-act: #220d09;
+  --plate: #e0d6bb;
+  --veil: rgb(224 214 187 / 0.55);
+  --ink: #1b2630;
+  --ink-soft: #4a4433;
+  --good: #8fd0ab;
+  --warn: #f2b45b;
+  --focus: #ffd98a;
+  --boards: url('/textures/boards-night.avif');
+  --plates: url('/textures/plate-night.avif');
+  --board: #12323f;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 4.5l5 5 5-5' fill='none' stroke='%23ece7da' stroke-width='2'/%3E%3C/svg%3E");
+  --hole-shade: rgb(0 0 0 / 0.62);
+}
+[data-mode='day'] {
+  color-scheme: light;
+  --sky: #9fd0dc;
+  --bg: #e3eeec;
+  --raised: #f6faf8;
+  --line: #a9c3c4;
+  --text: #14232b;
+  --soft: #465a61;
+  --act: #c23a27;
+  --act-over: #a92e1d;
+  --on-act: #fff;
+  --plate: #f3ecd9;
+  --veil: rgb(243 236 217 / 0.55);
+  --ink: #1b2630;
+  --ink-soft: #4a4433;
+  --good: #1c6b45;
+  --warn: #8a5200;
+  --focus: #14232b;
+  --boards: url('/textures/boards-day.avif');
+  --plates: url('/textures/plate-day.avif');
+  --board: #3f94a3;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 4.5l5 5 5-5' fill='none' stroke='%2314232b' stroke-width='2'/%3E%3C/svg%3E");
+  --hole-shade: rgb(4 30 38 / 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--sky);
+  scroll-padding-top: calc(var(--header) + 12px);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100svh;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+main {
+  flex: 1;
+  outline: none;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.05;
+  font-weight: 750;
+  text-wrap: balance;
+}
+/* On phones the longest title, "Egg calendar ডিমের তারিখ", just fills one line. */
+h1 {
+  font-size: clamp(1.5rem, min(7.7vw, 1.5rem + 2.2vw), 3.25rem);
+  letter-spacing: -0.012em;
+}
+h2 {
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+  letter-spacing: -0.008em;
+}
+h3 {
+  font-size: 1.15rem;
+}
+p,
+small {
+  text-wrap: pretty;
+}
+ul {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+/* Every picture was taken twice. The browser loads only the one that is shown. */
+[data-mode='night'] .photo--day,
+[data-mode='day'] .photo--night {
+  display: none;
+}
+/* The depth of a hole: the frame of the wall throws its shadow on what stands inside. */
+.hole {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--board);
+}
+.hole::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 9px 14px -6px var(--hole-shade), inset 0 0 0 1px rgb(0 0 0 / 0.28);
+  pointer-events: none;
+}
+.hole img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A piece of painted wood with a name on it. */
+.nameplate {
+  /* The veil calms the chipped paint, so that the words stay easy to read. */
+  background: linear-gradient(var(--veil), var(--veil)), var(--plate) var(--plates) var(--grain, 0) 0 / 480px 58px;
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.16);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+i,
+em {
+  font-style: normal;
+}
+small {
+  font-size: 0.86em;
+}
+[lang='bn'] {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--act);
+  color: var(--on-act);
+}
+.icon {
+  flex: none;
+  display: block;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons: one loud colour, the red of a pigeon's feet. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--act);
+  color: var(--on-act);
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.button--quiet {
+  background: none;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.button--small {
+  min-height: 44px;
+  padding: 6px 16px;
+}
+.button:disabled {
+  background: var(--line);
+  color: var(--soft);
+  cursor: default;
+}
+.textbutton {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .button:not(:disabled, .button--quiet):hover {
+    background: var(--act-over);
+  }
+  .button--quiet:hover {
+    color: var(--act);
+  }
+  .textbutton:hover {
+    color: var(--text);
+  }
+}
+
+input:not([type='checkbox'], [type='radio'], [type='range']),
+select {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised);
+  font-size: 1.0625rem;
+}
+/* No small arrows in number fields, there are sliders and steps beside them. */
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* The same arrow in every browser. */
+select {
+  padding-right: 36px;
+  background: var(--raised) var(--chevron) right 12px center / 14px no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--soft);
+  border-radius: 4px;
+  background: var(--raised);
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type='radio'] {
+  border-radius: 50%;
+}
+input[type='checkbox']::before,
+input[type='radio']::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--on-act);
+  clip-path: polygon(8% 52%, 24% 36%, 41% 54%, 78% 14%, 94% 30%, 42% 86%);
+  transform: scale(0);
+  transition: transform 0.12s ease-out;
+}
+input[type='radio']::before {
+  width: 12px;
+  height: 12px;
+  background: var(--act);
+  clip-path: circle(50%);
+}
+input:checked {
+  border-color: var(--act);
+}
+input[type='checkbox']:checked {
+  background: var(--act);
+}
+input:checked::before {
+  transform: none;
+}
+/* In high contrast mode the system draws its own. */
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+}
+input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* The page fades from night to day, except for the loft, which has its own way. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

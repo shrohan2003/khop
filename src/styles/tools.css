@@ -1,0 +1,1198 @@
+/* ---------------------------------------------------------------- feed mixer */
+.mixer__head {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--side) 10px;
+}
+.mixer__head h1 {
+  font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.6rem);
+}
+.mixer__head .plates {
+  gap: 6px;
+}
+.mixer__head .plate {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: 8px;
+}
+.mixer__bowl {
+  position: relative;
+  overflow: hidden;
+  background: var(--board);
+}
+.bowl {
+  position: relative;
+  /* The board around the bowl is a little higher than needed: its upper and lower edge are cut off. */
+  aspect-ratio: 1 / 0.875;
+  margin: 0 auto;
+}
+.bowl img,
+.bowl canvas {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+/* The bowl is round, so its corners are free. */
+.corner {
+  position: absolute;
+  z-index: 1;
+  color: #fff;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.85), 0 0 10px rgb(0 0 0 / 0.4);
+}
+button.corner {
+  top: 4px;
+  min-height: 44px;
+  padding: 3px 12px 0;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+button.corner:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+.corner--undo {
+  left: 4px;
+}
+.corner--empty {
+  right: 4px;
+}
+.corner--protein,
+.corner--price {
+  bottom: 8px;
+  font-size: 0.95rem;
+}
+.corner--protein {
+  left: 14px;
+}
+.corner--price {
+  right: 14px;
+  text-align: right;
+}
+.corner b {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mixer__result {
+  padding: 8px var(--side) 12px;
+}
+
+/* A perch from 8 to 24% protein. The ring slides to where the mix is now. */
+.scale {
+  position: relative;
+  height: 50px;
+  margin: 4px 14px 6px;
+  overflow: visible;
+}
+.scale::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: -14px;
+  left: -14px;
+  height: 14px;
+  border-radius: 7px;
+  background: #b98d5d linear-gradient(rgb(255 255 255 / 0.28), transparent 45%, rgb(0 0 0 / 0.38));
+}
+.scale__good {
+  position: absolute;
+  top: 9px;
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  height: 14px;
+  background: #1f8a5b linear-gradient(rgb(255 255 255 / 0.28), transparent 45%, rgb(0 0 0 / 0.38));
+  transition: opacity 0.2s;
+}
+.scale__good span {
+  display: none;
+}
+.scale i {
+  position: absolute;
+  top: 31px;
+  color: var(--soft);
+  font-size: 0.86rem;
+  line-height: 1;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.scale__now {
+  /* As wide as the ruler and on its left, so that it never reaches over the right edge of the page. */
+  position: absolute;
+  inset: 0 100% 0 -100%;
+  transform: translateX(var(--now));
+  transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.scale__now::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: -8px;
+  width: 16px;
+  height: 30px;
+  border-radius: 5px / 9px;
+  background: var(--ring-coral) linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.6) 22%, transparent 48%, rgb(0 0 0 / 0.5));
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.45);
+}
+.advice {
+  min-height: 4.4em;
+  line-height: 1.35;
+}
+.advice b {
+  font-weight: 700;
+}
+.advice--right b {
+  color: var(--good);
+}
+.advice p + p {
+  margin-top: 3px;
+  color: var(--soft);
+}
+
+.grains {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 10px max(8px, (100% - 720px) / 2);
+  background: var(--board) var(--boards) 0 0 / 480px;
+}
+/* The name comes first for the ear, the grain for the eye. */
+.grains button {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.grains__box {
+  position: relative;
+  order: -1;
+  display: block;
+  height: clamp(72px, 21vw, 104px);
+  background: var(--board) var(--night) center / cover;
+  box-shadow: inset 0 9px 14px -6px var(--hole-shade), inset 0 0 0 1px rgb(0 0 0 / 0.3);
+}
+[data-mode='day'] .grains__box {
+  background-image: var(--day);
+}
+.grains__box b {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 4px 7px 1px;
+  background: rgb(8 12 17 / 0.82);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.grains__plate {
+  display: grid;
+  gap: 1px;
+  margin-top: 3px;
+  padding: 7px 8px 3px;
+  font-weight: 700;
+  font-stretch: 84%;
+  line-height: 1.1;
+}
+.grains__plate i {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.grains button:active .grains__box {
+  transform: translateY(2px);
+}
+
+.shares,
+.order {
+  padding: 24px var(--side) 0;
+}
+.shares ul {
+  display: grid;
+  gap: 2px 32px;
+  margin-top: 8px;
+}
+.shares li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 16px;
+}
+.shares label {
+  padding-top: 7px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.shares label small {
+  color: var(--soft);
+  font-weight: 400;
+}
+.shares__number {
+  display: inline-flex;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-items: center;
+  gap: 5px;
+}
+.shares__number input {
+  width: 4.1em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--act) var(--value, 0%), var(--line) var(--value, 0%));
+}
+input[type='range']::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--act) var(--value, 0%), var(--line) var(--value, 0%));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 30px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 5px / 9px;
+  background: var(--ring-coral) linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.6) 22%, transparent 48%, rgb(0 0 0 / 0.5));
+}
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 30px;
+  border: 0;
+  border-radius: 5px / 9px;
+  background: var(--ring-coral) linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.6) 22%, transparent 48%, rgb(0 0 0 / 0.5));
+}
+
+.order {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding-bottom: 44px;
+}
+.starts-row {
+  display: flex;
+  gap: 0 14px;
+  margin-left: -4px;
+}
+.starts-row .textbutton {
+  min-width: 44px;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+}
+.shares__top {
+  display: grid;
+  align-items: center;
+  color: var(--soft);
+}
+.shares__top > * {
+  grid-area: 1 / 1;
+}
+.shares__top > .is-away {
+  visibility: hidden;
+}
+.shares__starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+.order__birds,
+.rings__count,
+.planner__pairs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.order__days {
+  font-size: 1.12rem;
+}
+.order .button,
+.rings__form .button,
+.list .button {
+  width: 100%;
+}
+.share {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  color: var(--good);
+}
+.share .textbutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- loft planner */
+/* On a phone the wall comes before the numbers, so both columns are dissolved into one. */
+.planner {
+  display: flex;
+  flex-direction: column;
+}
+.planner__side,
+.planner__main {
+  display: contents;
+}
+.grow {
+  order: 1;
+}
+.planner__numbers {
+  order: 2;
+}
+.list,
+.planner__note {
+  order: 3;
+}
+.planner__ask {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 14px var(--side);
+}
+.planner__pairs span {
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.planner__ask .plates {
+  flex-wrap: wrap;
+}
+.grow {
+  --columns: var(--narrow);
+  padding: 4px max(8px, (100% - 1100px) / 2) 12px;
+  background: var(--board) var(--boards) 0 0 / 480px;
+}
+.grow p {
+  width: fit-content;
+  margin: 8px 0 6px;
+  padding: 6px 12px 2px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.grow ul {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: clamp(3px, 0.9vw, 8px);
+}
+.smallhole {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--board) url('/photos/planner/holes-night.avif') calc(var(--x) * 25%) calc(var(--y) * 50%) / 500% 300%;
+  box-shadow: inset 0 6px 9px -4px var(--hole-shade), inset 0 0 0 1px rgb(0 0 0 / 0.3);
+}
+[data-mode='day'] .smallhole {
+  background-image: url('/photos/planner/holes-day.avif');
+}
+.grow li {
+  animation: new-hole 0.35s ease-out;
+}
+@keyframes new-hole {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.planner__numbers {
+  padding: 8px var(--side) 0;
+}
+.planner__numbers > div {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  gap: 10px;
+  padding: 11px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.planner__numbers dt {
+  padding-top: 2px;
+  color: var(--soft);
+}
+.planner__numbers b {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.planner__numbers small {
+  display: block;
+  color: var(--soft);
+  line-height: 1.35;
+}
+.list {
+  display: grid;
+  gap: 14px;
+  padding: 26px var(--side) 0;
+}
+.list li {
+  border-top: 1px solid var(--line);
+}
+.list li label {
+  display: grid;
+  grid-template-columns: 22px 56px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 0;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.list li b {
+  display: block;
+  font-weight: 650;
+}
+.list li small {
+  display: block;
+  color: var(--soft);
+}
+.list__price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.list li:has(input:not(:checked)) label > :not(input) {
+  opacity: 0.5;
+}
+.planner__note,
+.rings__note,
+.eggs__note,
+.breeds__note {
+  max-width: 68ch;
+  margin: 26px var(--side) 44px;
+  color: var(--soft);
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- ring workshop */
+.rings__view h1 {
+  padding: 14px var(--side) 10px;
+}
+.ringview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--board);
+}
+.ringview img,
+.ringview canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ringview canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ringview canvas:active {
+  cursor: grabbing;
+}
+.ringview .stamp {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.rings__run {
+  padding: 11px var(--side) 8px;
+  background: var(--raised);
+  font-size: 1.12rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+/* From the first to the last number in one line, also with long letters. */
+@media (max-width: 389px) {
+  .rings__run {
+    font-size: min(1.12rem, 5vw);
+    font-stretch: 88%;
+  }
+}
+.rings__form {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 18px var(--side) 0;
+}
+.options--sizes {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.options--sizes label {
+  flex: 1;
+}
+.options--sizes label > span {
+  min-width: 0;
+  padding-inline: 2px;
+  white-space: nowrap;
+}
+/* A row of its own: Safari would count the legend as one of the columns. */
+.swatches__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 52px));
+  gap: 4px;
+}
+.swatches label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.swatches input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatches .stamp {
+  width: 36px;
+  height: 26px;
+}
+.swatches label:has(:checked) {
+  background: var(--plate);
+}
+.swatches label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.rings__text {
+  display: grid;
+  grid-template-columns: 5.6em 1fr 6.4em;
+  align-items: end;
+  gap: 10px;
+}
+.rings__text .field label {
+  white-space: nowrap;
+}
+@media (max-width: 389px) {
+  .options--sizes label > span {
+    font-stretch: 84%;
+  }
+  .rings__text {
+    grid-template-columns: 5em minmax(0, 1fr) 5.9em;
+    gap: 8px;
+  }
+  .rings__text .field label small {
+    display: block;
+    margin: 0;
+  }
+  .rings__text select {
+    padding-inline: 8px 24px;
+    background-position-x: right 7px;
+  }
+}
+
+/* ---------------------------------------------------------------- egg calendar */
+.eggs__ask {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px var(--side) 6px;
+}
+.eggs__date {
+  margin-top: 8px;
+  font-weight: 650;
+}
+.eggs__ask input {
+  width: min(100%, 260px);
+  font-weight: 650;
+}
+.eggs__near {
+  display: flex;
+  gap: 18px;
+}
+/* The dates are a narrow loft, one hole above the other. */
+.eggs__steps {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.egg {
+  --hole: 92px;
+  display: grid;
+  grid-template: 'hole when' auto 'hole text' 1fr / calc(var(--hole) + 24px) 1fr;
+  column-gap: 16px;
+  padding-right: var(--side);
+}
+.egg__hole {
+  grid-area: hole;
+  padding: 10px 10px 10px 14px;
+  background: var(--board) var(--boards) -40px 0 / 480px;
+}
+.egg:nth-child(even) .egg__hole {
+  background-position: -190px -130px;
+}
+.egg__hole .smallhole,
+.egg__hole .photo {
+  width: var(--hole);
+  height: var(--hole);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+.egg__when {
+  grid-area: when;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-top: 13px;
+}
+.egg + .egg .egg__when {
+  border-top: 1px solid var(--line);
+}
+.egg__text {
+  grid-area: text;
+  padding-bottom: 8px;
+}
+.egg__when b {
+  display: block;
+  font-size: 1.22rem;
+  font-weight: 750;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.egg__when small {
+  color: var(--soft);
+  line-height: 1.2;
+}
+.egg h2 {
+  font-size: 1.12rem;
+}
+.egg__text p {
+  margin-top: 2px;
+  line-height: 1.4;
+}
+/* As wide as "From Wednesday." from the beginning, so that no line moves when the day comes in. */
+.egg__text small {
+  display: inline-block;
+  min-width: 7.4em;
+  color: var(--soft);
+}
+.egg__text a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.egg.is-past b,
+.egg.is-past h2 {
+  color: var(--soft);
+}
+.egg.is-past .egg__hole > * {
+  opacity: 0.55;
+}
+/* The margins take back what the padding adds, so the line stays as high as the others. */
+.egg.is-now .egg__when small {
+  margin-block: -4px -1px;
+  padding: 4px 10px 1px;
+  background: var(--act);
+  color: var(--on-act);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- breeds */
+.breeds h1 {
+  padding: 14px var(--side) 10px;
+}
+.breed__hole {
+  aspect-ratio: 1;
+  max-height: 62svh;
+  width: 100%;
+}
+.breed__text,
+.breed__more {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+  padding: 16px var(--side) 0;
+}
+.breed__more {
+  gap: 18px;
+  padding-block: 14px 26px;
+}
+.breed__goods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.breed__goods a {
+  display: grid;
+  gap: 6px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.breeds__wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+  padding: 10px 8px;
+  background: var(--board) var(--boards) 0 0 / 480px;
+}
+/* The name comes first for the ear, the picture for the eye. */
+.breeds__wall button {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.breeds__hole {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.breeds__hole .stamp {
+  position: absolute;
+  z-index: 1;
+  right: 5px;
+  bottom: 5px;
+  width: 50px;
+  height: 25px;
+  font-size: 0.8rem;
+}
+.breeds__hole .stamp__text {
+  padding-top: 9px;
+}
+.breeds__plate {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  margin-top: 3px;
+  padding: 8px 8px 4px;
+  line-height: 1.12;
+}
+.breeds__plate b {
+  font-weight: 750;
+  font-stretch: 88%;
+}
+.breeds__plate small {
+  color: var(--ink-soft);
+}
+.breeds__wall [aria-pressed='true'] .breeds__plate {
+  box-shadow: inset 0 -4px 0 #c23a27;
+}
+.breeds__wall [aria-pressed='true'] .breeds__hole::after {
+  box-shadow: inset 0 0 0 4px var(--plate);
+}
+
+/* ---------------------------------------------------------------- about, contact */
+.about {
+  display: grid;
+  gap: 34px;
+  padding: 20px var(--gutter) 52px;
+}
+.about__head {
+  display: grid;
+  gap: 14px;
+}
+.about__head > div {
+  display: grid;
+  gap: 12px;
+  max-width: 66ch;
+}
+.about__loft {
+  margin: 4px calc(var(--gutter) * -1) 0;
+}
+.about__loft img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.about__loft figcaption {
+  padding: 9px var(--gutter) 0;
+  color: var(--soft);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.about__lead {
+  max-width: 66ch;
+  margin-top: 8px;
+}
+.sources {
+  display: grid;
+  gap: 18px 36px;
+  margin-top: 18px;
+}
+.sources li {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+.sources p {
+  margin: 3px 0;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.sources a {
+  display: table;
+  padding: 5px 0;
+}
+.credits {
+  margin-top: 14px;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  columns: 300px;
+  column-gap: 36px;
+}
+.credits li {
+  break-inside: avoid;
+  padding: 4px 0;
+}
+.answers {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0;
+}
+.answers dt {
+  font-weight: 700;
+}
+.answers dd {
+  color: var(--soft);
+}
+
+@media (max-width: 389px) {
+  .starts-row {
+    gap: 0 6px;
+    font-stretch: 94%;
+  }
+}
+@media (max-width: 359px) {
+  .mixer__head .plate {
+    padding-inline: 4px;
+    font-stretch: 84%;
+  }
+  .advice {
+    min-height: 5.7em;
+  }
+  .starts-row {
+    gap: 0 2px;
+    font-stretch: 84%;
+  }
+}
+@media (min-width: 640px) {
+  .mixer__bowl {
+    background: var(--board) var(--boards) 0 0 / 480px;
+  }
+  /* The first grains have to be on the screen together with the bowl. */
+  .bowl {
+    max-width: 58svh;
+  }
+  .shares ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .order .button,
+  .rings__form .button,
+  .list .button {
+    width: auto;
+    justify-self: start;
+  }
+  .sources {
+    grid-template-columns: 1fr 1fr;
+  }
+  .breeds__wall {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 12px;
+    padding-block: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .mixer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .mixer__left {
+    position: sticky;
+    top: var(--header);
+    grid-row: 1 / 5;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    height: calc(100svh - var(--header));
+    min-height: 520px;
+  }
+  .mixer__bowl {
+    flex: 1;
+    display: grid;
+    align-items: center;
+  }
+  .bowl {
+    aspect-ratio: 1;
+    width: min(100%, 100svh - var(--header) - 150px);
+    max-width: none;
+  }
+  .corner--protein {
+    left: 32px;
+  }
+  .corner--price {
+    right: 32px;
+  }
+  .corner--undo {
+    left: 20px;
+  }
+  .corner--empty {
+    right: 20px;
+  }
+  .corner b {
+    font-size: 2.4rem;
+  }
+  .mixer__result {
+    padding: 14px 32px 16px;
+    background: var(--raised);
+  }
+  .mixer__head {
+    gap: 16px;
+    padding: 24px max(28px, (100vw - 1840px) / 2) 18px 32px;
+  }
+  .mixer__head .plate {
+    flex: none;
+    padding-inline: 16px;
+  }
+  .grains {
+    padding: 12px 20px 12px 32px;
+    gap: 12px;
+  }
+  .grains__box {
+    height: clamp(76px, 7.4vw, 132px);
+  }
+  .shares,
+  .order {
+    padding-right: max(28px, (100vw - 1840px) / 2);
+    padding-left: 32px;
+  }
+
+  .planner {
+    display: grid;
+    grid-template-columns: minmax(330px, 420px) minmax(0, 1fr);
+    align-items: start;
+    padding: 12px max(var(--side), (100% - 1560px) / 2) 0;
+    gap: 0 clamp(28px, 4vw, 64px);
+  }
+  .planner__side,
+  .planner__main {
+    display: block;
+  }
+  .planner__ask,
+  .planner__numbers {
+    padding-inline: 0;
+  }
+  .grow {
+    --columns: var(--wide);
+    margin-top: 14px;
+    padding-inline: 14px;
+  }
+  .list {
+    padding-inline: 0;
+  }
+  /* Two columns where both are wide enough, one below. */
+  .list ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(290px, 40%)), 1fr));
+    gap: 0 36px;
+  }
+  .planner__note {
+    margin-inline: 0;
+  }
+
+  .rings {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr);
+    align-items: start;
+    gap: 0 clamp(28px, 4vw, 64px);
+    padding: 12px max(var(--side), (100% - 1560px) / 2) 0;
+  }
+  .rings__view h1 {
+    padding-inline: 0;
+  }
+  .ringview {
+    max-height: calc(100svh - var(--header) - 170px);
+    width: 100%;
+  }
+  .rings__run {
+    padding-inline: 16px;
+  }
+  .rings__form {
+    padding: 22px 0 0;
+  }
+  .rings__note {
+    margin-inline: 0;
+  }
+
+  .eggs {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 760px);
+    align-items: start;
+    gap: 0 clamp(36px, 6vw, 110px);
+    padding: 16px max(var(--side), (100% - 1260px) / 2) 0;
+  }
+  .eggs__ask {
+    position: sticky;
+    top: calc(var(--header) + 8px);
+    grid-row: 1 / 3;
+    gap: 12px;
+    padding-inline: 0;
+  }
+  .egg {
+    --hole: 124px;
+    grid-template-columns: calc(var(--hole) + 28px) 1fr;
+    column-gap: 24px;
+    padding-right: 0;
+  }
+  .egg__hole {
+    padding-inline: 14px;
+  }
+  .eggs__note {
+    margin-inline: 0;
+  }
+
+  .breeds__wall {
+    grid-template-columns: repeat(6, 1fr);
+    padding-inline: var(--gutter);
+  }
+  .breeds__note {
+    margin-inline: var(--gutter);
+  }
+
+  .about {
+    padding-top: 34px;
+  }
+  .about__head {
+    grid-template: 'title loft' auto 'text loft' 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px clamp(36px, 5vw, 80px);
+  }
+  .about__head h1 {
+    grid-area: title;
+  }
+  .about__head > div {
+    grid-area: text;
+    align-content: start;
+  }
+  .about__loft {
+    grid-area: loft;
+    margin: 0;
+  }
+  .about__loft figcaption {
+    padding-inline: 0;
+  }
+  .sources {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 900px), (min-width: 700px) and (max-height: 500px) {
+  /* The picture fills the left side up to the edge, headline and text stand beside it. It grows a little with a long text. */
+  .breeds__top {
+    --hole: min(46vw, 100svh - var(--header) - 24px);
+    display: grid;
+    grid-template: 'hole title' auto 'hole text' auto 'hole more' 1fr / minmax(0, var(--hole)) minmax(0, 620px);
+    column-gap: clamp(28px, 4vw, 64px);
+    padding-right: var(--side);
+  }
+  .breeds h1 {
+    grid-area: title;
+    padding: 30px 0 0;
+  }
+  .breed {
+    display: contents;
+  }
+  .breed__hole {
+    grid-area: hole;
+    aspect-ratio: auto;
+    min-height: var(--hole);
+    max-height: calc(1.18 * var(--hole));
+  }
+  .breed__hole img {
+    position: absolute;
+  }
+  .breed__text {
+    grid-area: text;
+    padding: 18px 0 0;
+  }
+  .breed__more {
+    grid-area: more;
+    padding: 14px 0 24px;
+  }
+}
+
+/* A narrow text is as long as the picture is high, so what suits the breed stands below both. */
+@media (min-width: 900px) and (max-width: 1359.98px), (min-width: 700px) and (max-height: 500px) {
+  .breeds__top {
+    grid-template-areas: 'hole title' 'hole text' 'more more';
+    grid-template-rows: auto 1fr auto;
+  }
+  .breed__more {
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 16px 0 16px var(--side);
+  }
+  .breed__goods a {
+    grid-template-columns: 84px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+/* With more room it stands beside the picture, and the facts make two columns. */
+@media (min-width: 1360px) {
+  .breed__text .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .breed__text .facts > div {
+    grid-template-columns: 5.6em 1fr;
+  }
+}
+
+/* With room for three columns the date stands beside the text. */
+@media (min-width: 1200px) {
+  .egg {
+    grid-template: 'hole when text' auto / calc(var(--hole) + 28px) 8.4em 1fr;
+  }
+  .egg__when {
+    display: block;
+  }
+  .egg__when small {
+    display: inline-block;
+    margin-top: 2px;
+  }
+  .egg__text {
+    margin-left: -24px;
+    padding: 13px 0 8px 24px;
+  }
+  .egg + .egg .egg__text {
+    border-top: 1px solid var(--line);
+  }
+}

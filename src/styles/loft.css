@@ -1,0 +1,401 @@
+/*
+  The first screen: a rendered picture of a loft, and on it eight real doors.
+  Everything is measured in --p, the width of one pigeonhole on the screen, so words and doors
+  stay on their boards at every size. The numbers come from the camera that took the picture.
+*/
+.loft {
+  position: relative;
+  overflow: clip;
+  background: var(--sky);
+}
+/* The sky behind the headline and the sky in the picture change in step, so no edge shows between them. */
+.loft.is-ready {
+  transition: background-color 0.9s ease-in-out;
+}
+.loft__frame {
+  container-type: inline-size;
+}
+.headline {
+  position: relative;
+  /* Above the evening veil (2) and the calm strip of sky (3). */
+  z-index: 4;
+  padding: calc(var(--header) + 1px) var(--side) 0;
+  font-family: 'Anek Fitted', var(--font);
+  font-size: calc((100cqw - 2 * var(--side)) * 0.1611);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0;
+  text-wrap: nowrap;
+}
+/* Late and quick: the words turn when the sky is halfway. */
+.is-ready .headline {
+  transition: color 0.3s 0.3s;
+}
+/* Three lines, one width: the letters get narrower as the sentence gets longer. */
+.headline span {
+  display: block;
+  white-space: nowrap;
+}
+.headline span:nth-child(1) {
+  font-stretch: 125%;
+}
+.headline span:nth-child(2) {
+  font-stretch: 89.4%;
+}
+.headline span:nth-child(3) {
+  font-stretch: 75.9%;
+}
+
+.loft__wall {
+  --p: calc(100cqw / 3);
+  --columns: 3;
+  --rows: 3;
+  --picture: 4.5861;
+  --left: 0;
+  --top: 1.2917;
+  --pitch: 1.0444;
+  --open: 0.8833;
+  --eye-x: 1.5;
+  --eye-y: 2.67;
+  --away: 9.72;
+  --door: 0.1611;
+  position: relative;
+  width: calc(var(--p) * 3);
+  /* The dark ground under the last board is cut off. */
+  height: calc(var(--p) * (var(--picture) - 0.1611));
+  margin-top: calc(var(--p) * -0.11);
+  overflow: clip;
+  /* Until the real picture is there: see soft.css. */
+  background: var(--soft-wall) 0 0 / 100% calc(var(--p) * var(--picture)) no-repeat;
+}
+.wall {
+  position: absolute;
+  inset: 0;
+}
+.wall img {
+  width: 100%;
+  height: calc(var(--p) * var(--picture));
+  max-width: none;
+}
+/* The day lies above the night. Only its opacity changes. */
+.wall--day {
+  display: none;
+  opacity: 0;
+}
+.is-ready .wall--day {
+  display: block;
+  transition: opacity 0.9s ease-in-out;
+}
+[data-mode='day'] .wall--day {
+  display: block;
+  opacity: 1;
+}
+[data-mode='day'] .is-ready:not(.has-day) .wall--day {
+  opacity: 0;
+}
+[data-mode='day'] .loft:not(.is-ready) .wall--night {
+  display: none;
+}
+.loft__dusk {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #0f1f3d;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.door {
+  --column: var(--c);
+  --row: var(--r);
+  --span: var(--s);
+  position: absolute;
+  left: calc(var(--p) * (var(--left) + var(--column) + 0.0625));
+  top: calc(var(--p) * (var(--top) + var(--row) * var(--pitch)));
+  width: calc(var(--p) * (var(--span) - 0.125));
+  height: calc(var(--p) * var(--open));
+}
+.door a {
+  position: absolute;
+  inset: 0;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  perspective: calc(var(--p) * var(--away));
+  perspective-origin: calc(var(--p) * (var(--eye-x) - var(--column) - 0.0625)) calc(var(--p) * (var(--eye-y) - var(--top) - var(--row) * var(--pitch)));
+}
+.door a:focus-visible {
+  outline-offset: calc(var(--p) * -0.03);
+}
+.door__glance {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.09s linear;
+}
+.door__glance img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.door__glance.is-looking,
+.door a:focus-visible .door__glance {
+  opacity: 1;
+}
+[data-mode='day'] .door__glance,
+[class*='is-flying'] .door__glance {
+  visibility: hidden;
+}
+.door__leaf {
+  position: absolute;
+  bottom: calc(var(--p) * 0.0056);
+  left: calc(var(--p) * 0.0111);
+  width: calc(var(--p) * (var(--span) - 0.1472));
+  height: calc(var(--p) * var(--door));
+  transform-style: preserve-3d;
+  transform-origin: 50% calc(100% + var(--p) * 0.0042);
+}
+.door__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--p) * 0.03);
+  padding: calc(var(--p) * 0.018) calc(var(--p) * 0.075) 0;
+  background-image: url('/photos/wall/doors-phone-1170.avif');
+  background-image: image-set(url('/photos/wall/doors-phone-780.avif') 1x, url('/photos/wall/doors-phone-1170.avif') 2x);
+  background-size: calc(var(--p) * var(--columns)) calc(var(--p) * var(--door) * 2 * var(--rows));
+  background-position: calc(var(--p) * (var(--column) + 0.0736) * -1) calc(var(--p) * var(--door) * var(--row) * -1);
+  color: var(--ink);
+  font-size: calc(var(--p) * 0.122);
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.door__face--day,
+[data-mode='day'] .door__face:not(.door__face--day) {
+  opacity: 0;
+}
+[data-mode='day'] .door__face--day {
+  opacity: 1;
+}
+/* A page that starts by day starts with open doors. They move when the page is ready. */
+.is-ready .door__leaf {
+  transition: transform 0.35s ease-out;
+}
+/* The two sides change places when the door is seen from its edge. Not every browser hides the back of a turned board by itself. */
+.is-ready .door__face {
+  transition: opacity 0s 0.12s;
+}
+.door__face b {
+  font-family: 'Anek Fitted', var(--font);
+  font-weight: 750;
+  font-stretch: var(--stretch);
+}
+.door__face i {
+  font-size: 0.94em;
+}
+.door__face--day {
+  transform: rotateX(180deg);
+  background-position-y: calc(var(--p) * var(--door) * (var(--row) + var(--rows)) * -1);
+}
+.door__face--day i {
+  font-size: 1.04em;
+}
+.door__face--day b {
+  font-size: 0.9em;
+  font-weight: 650;
+}
+.door--long i {
+  display: none;
+}
+.door--long .door__face--day b {
+  font-size: 1em;
+}
+[data-mode='day'] .door__leaf {
+  transform: rotateX(-180deg);
+}
+@media (hover: hover) {
+  .door a:hover .door__leaf {
+    transform: rotateX(-13deg);
+  }
+  .door a:hover .door__glance {
+    opacity: 1;
+  }
+  [data-mode='day'] .door a:hover .door__leaf {
+    transform: rotateX(-168deg);
+  }
+}
+
+.loft__flock {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Morning: the doors fall open one after the other and bounce once on the board below. */
+.is-flying-out .door__leaf {
+  transition: transform 0.72s cubic-bezier(0.55, 0, 0.9, 0.7) calc(0.05s + var(--n) * 0.055s);
+  transition-timing-function: linear(0, 0.02 9%, 0.1 20%, 0.27 32%, 0.54 44%, 0.86 55%, 1 60%, 0.94 66%, 0.92 71%, 0.95 77%, 1 84%, 0.985 91%, 1);
+}
+.is-flying-out .door__face {
+  transition-delay: calc(0.354s + var(--n) * 0.055s);
+}
+/* Evening: blue light first. When the last birds are in, somebody turns on the bulb, and the doors close. */
+.is-flying-home {
+  animation: evening-sky 3.4s linear;
+}
+.is-flying-home .wall--day {
+  opacity: 1;
+  animation: evening 3.4s linear both;
+}
+.is-flying-home .loft__dusk {
+  animation: dusk 3.4s linear both;
+}
+.is-flying-home .headline {
+  transition-delay: 0.45s;
+}
+.is-flying-home .door__leaf {
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.3, 1.25) calc(2.55s + var(--n) * 0.06s);
+}
+.is-flying-home .door__face {
+  transition-delay: calc(2.726s + var(--n) * 0.06s);
+}
+@keyframes evening-sky {
+  0% {
+    background-color: #9fd0dc;
+  }
+  32%,
+  74% {
+    background-color: #405b73;
+  }
+  /* The sky of the picture flickers with the bulb. These are its colours. */
+  76% {
+    background-color: #364b5b;
+  }
+  78.5% {
+    background-color: #486479;
+  }
+  81% {
+    background-color: #273540;
+  }
+  83% {
+    background-color: #3d5363;
+  }
+  88%,
+  100% {
+    background-color: #0d121a;
+  }
+}
+@keyframes evening {
+  0%,
+  74% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0.4;
+  }
+  78.5% {
+    opacity: 0.8;
+  }
+  81% {
+    opacity: 0.2;
+  }
+  83% {
+    opacity: 0.45;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dusk {
+  0% {
+    opacity: 0;
+  }
+  32%,
+  74% {
+    opacity: 0.66;
+  }
+  76% {
+    opacity: 0.3;
+  }
+  78.5% {
+    opacity: 0.5;
+  }
+  81% {
+    opacity: 0.12;
+  }
+  83% {
+    opacity: 0.28;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  .loft__frame {
+    --p: clamp(12.9cqw, 27.2svh, 20cqw);
+    position: relative;
+    background-color: inherit;
+  }
+  /* Behind the headline the sky is calm: aerials and the minaret fade into it. The colour follows the loft from night to day. */
+  .loft__frame::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: calc(var(--p) * 0.98);
+    background-color: inherit;
+    -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.86) 58%, transparent);
+    mask-image: linear-gradient(rgb(0 0 0 / 0.86) 58%, transparent);
+    pointer-events: none;
+  }
+  .headline {
+    position: absolute;
+    top: calc(var(--p) * 0.41);
+    left: 0;
+    right: 0;
+    padding: 0;
+    /* The second size ends where the margins of the page begin. It counts on tablets. */
+    font-size: min(calc(var(--p) * 0.236), calc((100cqw - 2 * var(--side)) / 20.6));
+    line-height: 1;
+    text-align: center;
+  }
+  .headline span,
+  .headline span:nth-child(n) {
+    display: inline;
+    font-stretch: 100%;
+  }
+  .loft__wall {
+    --p: clamp(12.9cqw, 27.2svh, 20cqw);
+    --columns: 5;
+    --rows: 2;
+    --picture: 3.5083;
+    --left: 1.4;
+    --top: 1.5139;
+    --pitch: 0.9167;
+    --open: 0.7556;
+    --eye-x: 2.4;
+    --eye-y: 2.3206;
+    --away: 10.83;
+    left: 50%;
+    width: calc(var(--p) * 7.8);
+    margin: calc(var(--p) * 0.3) 0 0 calc(var(--p) * -3.9);
+  }
+  .door {
+    --column: var(--wc);
+    --row: var(--wr);
+    --span: var(--ws);
+  }
+  .door__face {
+    background-image: url('/photos/wall/doors-wide-1920.avif');
+    background-image: image-set(url('/photos/wall/doors-wide-1000.avif') 1x, url('/photos/wall/doors-wide-1920.avif') 2x);
+  }
+}

@@ -1,0 +1,449 @@
+.skip {
+  position: absolute;
+  z-index: 60;
+  top: -80px;
+  left: 8px;
+  padding: 12px 16px;
+  background: var(--act);
+  color: var(--on-act);
+  font-weight: 700;
+}
+.skip:focus {
+  top: 8px;
+}
+
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--header);
+  padding: 0 calc(var(--side) - 6px) 0 var(--side);
+  background: var(--sky);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  min-height: 44px;
+  text-decoration: none;
+}
+/* The shop's own name plate, with two nails. */
+.logo__plate {
+  position: relative;
+  display: block;
+  padding: 5px 13px 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--veil), var(--veil)), var(--plate) var(--plates) -40px -4px / 480px auto;
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.logo__plate::before,
+.logo__plate::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #6b5b45;
+}
+.logo__plate::before {
+  left: 4px;
+}
+.logo__plate::after {
+  right: 4px;
+}
+.logo__bangla {
+  font-size: 1.12rem;
+  line-height: 1;
+  padding-top: 3px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 3px 10px 0;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav a:hover,
+.nav a.active {
+  text-decoration: underline;
+  text-decoration-color: var(--act);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+.nav__tool {
+  display: none !important;
+}
+.mode,
+.header__menu,
+.header__wish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-decoration: none;
+}
+.mode span {
+  padding-top: 3px;
+}
+.mode svg {
+  color: #ffc45e;
+}
+[data-mode='day'] .mode svg {
+  color: #23415a;
+}
+[data-mode='night'] .mode__night,
+[data-mode='day'] .mode__day {
+  display: none;
+}
+.header__wish {
+  display: none;
+}
+/* On a phone the shop is the first line of the menu. The switch keeps its name. */
+@media (max-width: 429px) {
+  .nav {
+    display: none;
+  }
+}
+@media (max-width: 339px) {
+  .mode span {
+    display: none;
+  }
+}
+
+/* The bag is counted on a leg ring. */
+.bagring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.bagring .stamp {
+  width: 38px;
+  height: 28px;
+  font-size: 0.95rem;
+}
+.bagring .stamp__text {
+  padding-top: 8px;
+}
+/* The finished page says 0. A bag that is not empty waits with its number. The class comes from index.html. */
+.has-bag .bagring .stamp__text {
+  visibility: hidden;
+}
+
+.dialog--menu {
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.dialog--menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog--menu .dialog__body {
+  flex: 1;
+  padding-bottom: 0;
+}
+.menu a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0 9px;
+  border-bottom: 2px solid var(--line);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.menu [lang='bn'] {
+  color: var(--soft);
+  font-size: 1.15rem;
+}
+.menu__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin: 12px 0 20px;
+}
+/* The neighbours, at the lower edge. */
+.menu__birds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: auto -20px 0;
+  padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+  background: var(--board) var(--boards) 0 0 / 480px;
+}
+.menu__more a {
+  border: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .menu a:hover {
+    color: var(--act);
+  }
+}
+
+dialog {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(5 9 14 / 0.72);
+}
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 20px;
+}
+.dialog__head p {
+  font-size: 1.1rem;
+}
+.dialog__head button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+}
+.dialog__body {
+  padding: 0 20px max(20px, env(safe-area-inset-bottom));
+}
+.dialog--menu[open] {
+  animation: menu-in 0.22s ease-out;
+}
+@keyframes menu-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.dialog--template {
+  width: min(560px, calc(100vw - 24px));
+  border-radius: 6px;
+}
+.template {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding-bottom: 8px;
+}
+.template .stamp {
+  width: 104px;
+  height: 46px;
+  font-size: 1.35rem;
+}
+.template h2 {
+  font-size: clamp(1.55rem, 1.2rem + 2vw, 2.1rem);
+}
+.template__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.footer {
+  display: grid;
+  gap: 10px 32px;
+  padding: 26px var(--side) max(24px, env(safe-area-inset-bottom));
+  background: var(--sky);
+}
+/*
+  The finished pages cannot know what is in the bag or in the address, for example /shop?q=bowl. Until the script has
+  read it, nothing stands on the wall that would jump away again, and the footer waits. The class comes from index.html.
+*/
+.has-choices :is(.tiles, .planner__main) > *,
+.has-choices .planner__numbers,
+.has-choices .breed__hole .photo,
+.has-choices .footer,
+main:has(.wait) + .footer {
+  display: none;
+}
+.has-choices .tiles {
+  min-height: 100svh;
+}
+.has-choices :is(.breed, .shop__bar > p) {
+  visibility: hidden;
+}
+.footer__birds {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  /* Four links in one row, from 320 px on. */
+  gap: 0 clamp(2px, (100vw - 312px) * 0.3, 20px);
+  margin: 0 -4px;
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.footer__maker {
+  font-size: 0.9rem;
+  text-wrap: balance;
+}
+@media (max-width: 339px) {
+  .footer nav {
+    font-stretch: 92%;
+  }
+}
+.footer__maker a {
+  margin: 0 -4px;
+}
+
+@media (min-width: 700px) {
+  .header__wish {
+    display: flex;
+  }
+  .footer {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .footer__maker {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1080px) {
+  :root {
+    --header: 62px;
+    --side: max(28px, env(safe-area-inset-left));
+  }
+  .header {
+    gap: 4px;
+  }
+  .nav {
+    margin: 0 auto 0 0;
+    padding-left: 18px;
+  }
+  .logo {
+    margin-right: 0;
+  }
+  .nav__tool {
+    display: flex !important;
+  }
+  .header__menu {
+    display: none;
+  }
+}
+
+/* A leg ring with a number, the small sign of the shop. */
+.stamp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 32px;
+  font-size: 0.82rem;
+  color: #fff;
+  --ring: var(--ring-silver);
+}
+.stamp svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stamp__band {
+  fill: var(--ring);
+}
+.stamp__inside {
+  fill: color-mix(in srgb, var(--ring) 45%, #0b1016);
+}
+.stamp__shade {
+  fill: url(#ring-shade);
+}
+.stamp__edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.2;
+}
+.stamp__text {
+  position: relative;
+  padding-top: 11px;
+  font-weight: 750;
+  font-stretch: 84%;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stamp--yellow {
+  --ring: var(--ring-yellow);
+}
+.stamp--blue {
+  --ring: var(--ring-blue);
+}
+.stamp--green {
+  --ring: var(--ring-green);
+}
+.stamp--coral {
+  --ring: var(--ring-coral);
+}
+.stamp--violet {
+  --ring: var(--ring-violet);
+}
+.stamp--yellow,
+.stamp--silver {
+  color: #17212a;
+}
+/* The only place besides the flock with the sheen of a pigeon's neck. */
+.stamp--neck {
+  --ring: #3f6a6a;
+}
+.stamp--neck .stamp__band {
+  fill: url(#ring-neck);
+}
+.paint {
+  position: absolute;
+}
+.header--over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: none;
+  transition: color 0.3s 0.35s;
+}

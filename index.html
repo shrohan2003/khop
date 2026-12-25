@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-mode="night">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d121a" />
+    <meta name="darkreader-lock" />
+    <script>
+      // A link with choices, like /shop?q=bowl: see "has-choices" in layout.css.
+      if (location.search) document.documentElement.classList.add('has-choices')
+      // Night is the default. A saved day choice is applied before the first paint.
+      try {
+        if (localStorage.getItem('khop-mode') === 'day') {
+          document.documentElement.dataset.mode = 'day'
+          document.querySelector('meta[name="theme-color"]').content = '#9fd0dc'
+        }
+        // Something is in the bag already: see "has-bag" in layout.css.
+        if (localStorage.getItem('khop-bag')?.includes('slug')) document.documentElement.classList.add('has-bag')
+      } catch {}
+      // Every picture is there for the night and for the day, and "lazy" keeps the hidden one from loading. The first
+      // picture of the page need not wait for the styles, so it stops being lazy as soon as it is there.
+      new MutationObserver((_, observer) => {
+        const { mode } = document.documentElement.dataset
+        for (const image of document.querySelectorAll(`[data-first=${mode}]:not(.has-choices :is(.tiles, .breed) *)`)) {
+          image.fetchPriority = 'high'
+          image.loading = 'eager'
+        }
+        if (document.readyState !== 'loading') observer.disconnect()
+      }).observe(document, { childList: true, subtree: true })
+      // Buttons that are pressed before the scripts are there: see src/lib/early.ts.
+      window.pressed = new Set()
+      addEventListener('click', (event) => {
+        const button = event.target.closest('button')
+        if (button) window.pressed?.add(button)
+      }, true)
+    </script>
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!--head-->
+  </head>
+  <body>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
